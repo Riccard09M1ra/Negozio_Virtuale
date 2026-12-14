@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Negozio</title>
+</head>
+<body>
+
+<header>
+  <h1>Bottega</h1>
+  <nav>
+    <button id="nav-inserimento" onclick="mostra('inserimento')">Inserisci oggetti</button>
+    <button id="nav-vetrina" onclick="mostra('vetrina')">Vetrina</button>
+    <button id="nav-scontrino" onclick="mostra('scontrino')">Scontrino</button>
+  </nav>
+</header>
+
+<main>
+  <section id="pagina-inserimento">
+    <div class="pannello">
+      <h2>Inserisci un oggetto in vendita</h2>
+      <label for="nome">Nome</label>
+      <input type="text" id="nome" maxlength="40">
+      <label for="prezzo">Prezzo (€)</label>
+      <input type="number" id="prezzo" min="0" step="0.01">
+      <label for="descrizione">Descrizione</label>
+      <textarea id="descrizione" rows="3" maxlength="120"></textarea>
+      <button class="principale" onclick="aggiungiProdotto()">Aggiungi alla vetrina</button>
+      <p id="messaggio-inserimento" class="messaggio"></p>
+    </div>
+    <div class="pannello">
+      <h2>Oggetti inseriti</h2>
+      <div id="elenco-inseriti"></div>
+      <button class="pericolo" onclick="svuotaCatalogo()">Elimina tutti gli oggetti</button>
+    </div>
+  </section>
+
+  <section id="pagina-vetrina" hidden>
+    <div class="vetrina-layout">
+      <div>
+        <h2>Vetrina</h2>
+        <div id="griglia-prodotti" class="griglia"></div>
+      </div>
+      <div class="pannello carrello">
+        <h2>Carrello</h2>
+        <div id="contenuto-carrello"></div>
+        <div id="totale-carrello" class="totale"></div>
+        <button class="principale" onclick="acquista()">Acquista</button>
+        <button class="secondario" onclick="svuotaCarrello()">Svuota</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="pagina-scontrino" hidden>
+    <div class="pannello">
+      <h2>Scontrino dell'acquisto</h2>
+      <div id="contenitore-scontrino"></div>
+      <div class="azioni-scontrino">
+        <button class="principale" onclick="stampaScontrino()">Stampa scontrino</button>
+        <button class="secondario" onclick="mostra('vetrina')">Torna alla vetrina</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+
+<script>
+function el(tag, testo, classe) {
+  var e = document.createElement(tag);
+  if (testo !== undefined && testo !== null) {
+    e.textContent = testo;
+  }
+  if (classe) {
+    e.className = classe;
+  }
+  return e;
+}
+
+function bottone(testo, classe, azione) {
+  var b = el("button", testo, classe);
+  b.onclick = azione;
+  return b;
+}
+
+function euro(n) {
+  return n.toFixed(2).replace(".", ",") + " €";
+}
+
+function pulisci(testo) {
+  return testo.replace(/[|;]/g, " ").trim();
+}
+
+function leggiProdotti() {
+  var testo = localStorage.getItem("prodotti");
+  var lista = [];
+  if (testo == null || testo == "") {
+    return lista;
+  }
+  var righe = testo.split(";;");
+  for (var i = 0; i < righe.length; i++) {
+    var campi = righe[i].split("|");
+    lista.push({
+      nome: campi[0],
+      prezzo: parseFloat(campi[1]),
+      descrizione: campi[2]
+    });
+  }
+  return lista;
+}
+
+function salvaProdotti(lista) {
+  var righe = [];
+  for (var i = 0; i < lista.length; i++) {
+    righe.push(lista[i].nome + "|" + lista[i].prezzo + "|" + lista[i].descrizione);
+  }
+  localStorage.setItem("prodotti", righe.join(";;"));
+}
+
+function leggiCarrello() {
+  var testo = localStorage.getItem("carrello");
+  var lista = [];
+  if (testo == null || testo == "") {
+    return lista;
+  }
+  var pezzi = testo.split(",");
+  for (var i = 0; i < pezzi.length; i++) {
+    lista.push(parseInt(pezzi[i]));
+  }
+  return lista;
+}
+
+function salvaCarrello(lista) {
+  localStorage.setItem("carrello", lista.join(","));
+}
+
+function quantita() {
+  var prodotti = leggiProdotti();
+  var qta = [];
+  for (var i = 0; i < prodotti.length; i++) {
+    qta.push(0);
+  }
+  var carrello = leggiCarrello();
+  for (var j = 0; j < carrello.length; j++) {
+    if (carrello[j] < qta.length) {
+      qta[carrello[j]]++;
+    }
+  }
+  return qta;
+}
+
+function mostra(nome) {
+  var nomi = ["inserimento", "vetrina", "scontrino"];
+  for (var i = 0; i < nomi.length; i++) {
+    var attiva = nomi[i] == nome;
+    document.getElementById("pagina-" + nomi[i]).hidden = !attiva;
+    document.getElementById("nav-" + nomi[i]).className = attiva ? "attivo" : "";
+  }
+  localStorage.setItem("paginaCorrente", nome);
+  if (nome == "inserimento") {
+    renderInserimento();
+  } else if (nome == "vetrina") {
+    renderVetrina();
+  } else {
+    renderScontrino();
+  }
+}
+
+function aggiungiProdotto() {
+  var nome = pulisci(document.getElementById("nome").value);
+  var prezzo = parseFloat(document.getElementById("prezzo").value);
+  var descrizione = pulisci(document.getElementById("descrizione").value);
+  var messaggio = document.getElementById("messaggio-inserimento");
+
+  if (nome == "" || isNaN(prezzo) || prezzo < 0) {
+    messaggio.className = "messaggio errore";
+    messaggio.textContent = "Inserisci almeno un nome e un prezzo valido.";
+    return;
+  }
+  if (descrizione == "") {
+    descrizione = "Nessuna descrizione";
+  }
+
+  var prodotti = leggiProdotti();
+  prodotti.push({ nome: nome, prezzo: prezzo, descrizione: descrizione });
+  salvaProdotti(prodotti);
+
+  document.getElementById("nome").value = "";
+  document.getElementById("prezzo").value = "";
+  document.getElementById("descrizione").value = "";
+  messaggio.className = "messaggio ok";
+  messaggio.textContent = "\"" + nome + "\" aggiunto alla vetrina.";
+  renderInserimento();
+}
+
+function eliminaProdotto(indice) {
+  var prodotti = leggiProdotti();
+  prodotti.splice(indice, 1);
+  salvaProdotti(prodotti);
+  localStorage.setItem("carrello", "");
+  renderInserimento();
+}
+
+function svuotaCatalogo() {
+  localStorage.setItem("prodotti", "");
+  localStorage.setItem("carrello", "");
+  document.getElementById("messaggio-inserimento").textContent = "";
+  renderInserimento();
+}
+
+function renderInserimento() {
+  var contenitore = document.getElementById("elenco-inseriti");
+  contenitore.innerHTML = "";
+  var prodotti = leggiProdotti();
+  if (prodotti.length == 0) {
+    contenitore.appendChild(el("p", "Nessun oggetto inserito.", "vuoto"));
+    return;
+  }
+  for (var i = 0; i < prodotti.length; i++) {
+    contenitore.appendChild(rigaInserita(prodotti[i], i));
+  }
+}
+
+function rigaInserita(p, indice) {
+  var riga = el("div", null, "riga-elenco");
+  var testo = el("div");
+  testo.appendChild(el("strong", p.nome));
+  testo.appendChild(el("span", " - " + euro(p.prezzo)));
+  testo.appendChild(el("div", p.descrizione, "vuoto"));
+  riga.appendChild(testo);
+  riga.appendChild(bottone("Elimina", "pericolo piccolo", function () {
+    eliminaProdotto(indice);
+  }));
+  return riga;
+}
+
+function aggiungiAlCarrello(indice) {
+  var carrello = leggiCarrello();
+  carrello.push(indice);
+  salvaCarrello(carrello);
+  renderVetrina();
+}
+
+function togliDalCarrello(indice) {
+  var carrello = leggiCarrello();
+  var posizione = carrello.indexOf(indice);
+  if (posizione !== -1) {
+    carrello.splice(posizione, 1);
+  }
+  salvaCarrello(carrello);
+  renderVetrina();
+}
+
+function svuotaCarrello() {
+  localStorage.setItem("carrello", "");
+  renderVetrina();
+}
+
+function schedaProdotto(p, indice) {
+  var scheda = el("div", null, "scheda");
+  var alto = el("div");
+  alto.appendChild(el("h3", p.nome));
+  alto.appendChild(el("p", p.descrizione));
+  scheda.appendChild(alto);
+  var basso = el("div");
+  basso.appendChild(el("div", euro(p.prezzo), "prezzo"));
+  basso.appendChild(bottone("Aggiungi al carrello", "principale", function () {
+    aggiungiAlCarrello(indice);
+  }));
+  scheda.appendChild(basso);
+  return scheda;
+}
+
+function rigaCarrello(p, indice, qta) {
+  var riga = el("div", null, "riga-elenco");
+  var testo = el("div");
+  testo.appendChild(el("strong", p.nome));
+  testo.appendChild(el("div", qta + " x " + euro(p.prezzo) + " = " + euro(qta * p.prezzo), "vuoto"));
+  riga.appendChild(testo);
+  riga.appendChild(bottone("Togli 1", "secondario piccolo", function () {
+    togliDalCarrello(indice);
+  }));
+  return riga;
+}
+
+function renderVetrina() {
+  var griglia = document.getElementById("griglia-prodotti");
+  var contenuto = document.getElementById("contenuto-carrello");
+  var totaleDiv = document.getElementById("totale-carrello");
+  griglia.innerHTML = "";
+  contenuto.innerHTML = "";
+
+  var prodotti = leggiProdotti();
+  var qta = quantita();
+
+  if (prodotti.length == 0) {
+    griglia.appendChild(el("p", "La vetrina è vuota.", "vuoto"));
+  }
+  for (var i = 0; i < prodotti.length; i++) {
+    griglia.appendChild(schedaProdotto(prodotti[i], i));
+  }
+
+  var totale = 0;
+  var presenti = 0;
+  for (var j = 0; j < prodotti.length; j++) {
+    if (qta[j] > 0) {
+      contenuto.appendChild(rigaCarrello(prodotti[j], j, qta[j]));
+      totale += qta[j] * prodotti[j].prezzo;
+      presenti++;
+    }
+  }
+  if (presenti == 0) {
+    contenuto.appendChild(el("p", "Il carrello è vuoto.", "vuoto"));
+  }
+  totaleDiv.textContent = "Totale: " + euro(totale);
+}
+
+function acquista() {
+  var prodotti = leggiProdotti();
+  var qta = quantita();
+  var righe = [];
+  for (var i = 0; i < prodotti.length; i++) {
+    if (qta[i] > 0) {
+      righe.push(prodotti[i].nome + "|" + qta[i] + "|" + prodotti[i].prezzo);
+    }
+  }
+  if (righe.length == 0) {
+    alert("Il carrello è vuoto.");
+    return;
+  }
+
+  var numero = parseInt(localStorage.getItem("numeroScontrino"));
+  if (isNaN(numero)) {
+    numero = 0;
+  }
+  numero++;
+
+  localStorage.setItem("numeroScontrino", numero);
+  localStorage.setItem("scontrino", righe.join(";;"));
+  localStorage.setItem("scontrinoNumero", numero);
+  localStorage.setItem("scontrinoData", new Date().toLocaleString("it-IT"));
+  localStorage.setItem("carrello", "");
+  mostra("scontrino");
+}
+
+function renderScontrino() {
+  var contenitore = document.getElementById("contenitore-scontrino");
+  contenitore.innerHTML = "";
+
+  var testo = localStorage.getItem("scontrino");
+  if (testo == null || testo == "") {
+    contenitore.appendChild(el("p", "Nessun acquisto da mostrare.", "vuoto"));
+    return;
+  }
+
+  var area = el("div");
+  area.id = "area-scontrino";
+  area.appendChild(el("h3", "BOTTEGA"));
+  area.appendChild(el("p", "Scontrino n. " + localStorage.getItem("scontrinoNumero"), "centro"));
+  area.appendChild(el("p", localStorage.getItem("scontrinoData"), "centro"));
+
+  var tabella = el("table");
+  var intestazione = el("tr");
+  intestazione.appendChild(el("th", "Articolo"));
+  intestazione.appendChild(el("th", "Quantità"));
+  intestazione.appendChild(el("th", "Importo", "dx"));
+  tabella.appendChild(intestazione);
+
+  var totale = 0;
+  var righe = testo.split(";;");
+  for (var i = 0; i < righe.length; i++) {
+    var campi = righe[i].split("|");
+    var q = parseInt(campi[1]);
+    var prezzo = parseFloat(campi[2]);
+    var importo = q * prezzo;
+    totale += importo;
+
+    var tr = el("tr");
+    tr.appendChild(el("td", campi[0]));
+    tr.appendChild(el("td", q + " x " + euro(prezzo)));
+    tr.appendChild(el("td", euro(importo), "dx"));
+    tabella.appendChild(tr);
+  }
+  area.appendChild(tabella);
+
+  var rigaTotale = el("div", null, "linea grande");
+  rigaTotale.appendChild(el("span", "TOTALE"));
+  rigaTotale.appendChild(el("span", euro(totale)));
+  area.appendChild(rigaTotale);
+
+  var iva = totale / 1.22 * 0.22;
+  var rigaIva = el("div", null, "linea");
+  rigaIva.appendChild(el("span", "di cui IVA 22%"));
+  rigaIva.appendChild(el("span", euro(iva)));
+  area.appendChild(rigaIva);
+
+  area.appendChild(el("p", "Grazie per l'acquisto!", "centro"));
+  contenitore.appendChild(area);
+}
+
+function stampaScontrino() {
+  if (document.getElementById("area-scontrino") == null) {
+    alert("Non c'è nessuno scontrino da stampare.");
+    return;
+  }
+  printJS({
+    printable: "area-scontrino",
+    type: "html",
+    documentTitle: "Scontrino Bottega",
+    style: "body{font-family:'Courier New',monospace;} h3{text-align:center;margin:0 0 4px;} .centro{text-align:center;margin:2px 0;} table{width:100%;border-collapse:collapse;margin:12px 0;} th{text-align:left;border-bottom:1px dashed #000;} .dx{text-align:right;} .linea{border-top:1px dashed #000;padding-top:8px;display:flex;justify-content:space-between;} .grande{font-size:1.2em;font-weight:bold;}"
+  });
+}
+
+var paginaSalvata = localStorage.getItem("paginaCorrente");
+if (paginaSalvata == null) {
+  paginaSalvata = "inserimento";
+}
+mostra(paginaSalvata);
+</script>
+</body>
+</html>
