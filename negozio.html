@@ -2,6 +2,203 @@
 <html>
 <head>
   <title>Negozio</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #eeeeee;
+      margin: 0;
+      color: #333;
+    }
+
+    header {
+      background-color: #315b83;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+
+    nav {
+      margin-top: 15px;
+    }
+
+    nav button {
+      background-color: white;
+      color: #315b83;
+      border: none;
+      padding: 10px 15px;
+      margin: 5px;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+
+    nav button.attivo {
+      background-color: #cbdceb;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 25px auto;
+      padding: 0 15px;
+    }
+
+    h2 {
+      color: #315b83;
+    }
+
+    .pannello {
+      background-color: white;
+      padding: 20px;
+      margin-bottom: 20px;
+      border: 1px solid #cccccc;
+      border-radius: 5px;
+    }
+
+    label {
+      display: block;
+      margin-top: 12px;
+      margin-bottom: 5px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 9px;
+      border: 1px solid #bbbbbb;
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+
+    .principale {
+      background-color: #315b83;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 4px;
+      margin-top: 10px;
+    }
+
+    .secondario {
+      background-color: #dddddd;
+      border: none;
+      padding: 9px 13px;
+      border-radius: 4px;
+    }
+
+    .pericolo {
+      background-color: #c94b4b;
+      color: white;
+      border: none;
+      padding: 9px 13px;
+      border-radius: 4px;
+    }
+
+    .riga-elenco {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #dddddd;
+      padding: 12px 0;
+      gap: 10px;
+    }
+
+    .vetrina-layout {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+    }
+
+    .griglia {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+    }
+
+    .scheda {
+      background-color: white;
+      border: 1px solid #cccccc;
+      border-radius: 5px;
+      padding: 15px;
+    }
+
+    .scheda h3, .prezzo {
+      color: #315b83;
+    }
+
+    .carrello {
+      height: fit-content;
+    }
+
+    .totale {
+      font-weight: bold;
+      font-size: 19px;
+      border-top: 1px solid #cccccc;
+      padding-top: 15px;
+      margin-top: 15px;
+    }
+
+    #area-scontrino {
+      background-color: white;
+      max-width: 500px;
+      margin: 20px auto;
+      padding: 20px;
+      border: 1px dashed #888888;
+    }
+
+    #area-scontrino table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+    }
+
+    #area-scontrino th,
+    #area-scontrino td {
+      border-bottom: 1px solid #dddddd;
+      padding: 9px 5px;
+    }
+
+    .centro {
+      text-align: center;
+    }
+
+    .dx {
+      text-align: right;
+    }
+
+    .linea.grande {
+      display: flex;
+      justify-content: space-between;
+      font-weight: bold;
+      border-top: 2px solid #333333;
+      padding-top: 12px;
+    }
+
+    .messaggio {
+      margin-top: 12px;
+    }
+
+    .ok {
+      color: green;
+    }
+
+    .errore {
+      color: red;
+    }
+
+    .vuoto {
+      color: gray;
+      font-size: 14px;
+    }
+
+    @media (max-width: 650px) {
+      .vetrina-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .griglia {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
 <body>
 
