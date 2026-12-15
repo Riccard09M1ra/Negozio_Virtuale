@@ -374,10 +374,6 @@ function renderScontrino() {
     totale += importo;
 
     var tr = el("tr");
-    tr.appendChild(el("td", campi[0]));
-    tr.appendChild(el("td", q + " x " + euro(prezzo)));
-    tr.appendChild(el("td", euro(importo), "dx"));
-    tabella.appendChild(tr);
   }
   area.appendChild(tabella);
 
