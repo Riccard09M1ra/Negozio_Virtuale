@@ -374,29 +374,25 @@ function renderScontrino() {
     totale += importo;
 
     var tr = el("tr");
+    tr.appendChild(el("td", campi[0]));
+    tr.appendChild(el("td", q + " x " + euro(prezzo)));
+    tr.appendChild(el("td", euro(importo), "dx"));
+    tabella.appendChild(tr);
   }
   area.appendChild(tabella);
 
   var rigaTotale = el("div", null, "linea grande");
- 
+  rigaTotale.appendChild(el("span", "TOTALE"));
+  rigaTotale.appendChild(el("span", euro(totale)));
+  area.appendChild(rigaTotale);
+
   var iva = totale / 1.22 * 0.22;
   
   area.appendChild(el("p", "Grazie per l'acquisto!", "centro"));
   contenitore.appendChild(area);
 }
 
-function stampaScontrino() {
-  if (document.getElementById("area-scontrino") == null) {
-    alert("Non c'è nessuno scontrino da stampare.");
-    return;
-  }
-  printJS({
-    printable: "area-scontrino",
-    type: "html",
-    documentTitle: "Scontrino Bottega",
-    style: "body{font-family:'Courier New',monospace;} h3{text-align:center;margin:0 0 4px;} .centro{text-align:center;margin:2px 0;} table{width:100%;border-collapse:collapse;margin:12px 0;} th{text-align:left;border-bottom:1px dashed #000;} .dx{text-align:right;} .linea{border-top:1px dashed #000;padding-top:8px;display:flex;justify-content:space-between;} .grande{font-size:1.2em;font-weight:bold;}"
-  });
-}
+
 
 var paginaSalvata = localStorage.getItem("paginaCorrente");
 if (paginaSalvata == null) {
