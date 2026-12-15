@@ -384,11 +384,7 @@ function renderScontrino() {
   var rigaTotale = el("div", null, "linea grande");
  
   var iva = totale / 1.22 * 0.22;
-  var rigaIva = el("div", null, "linea");
-  rigaIva.appendChild(el("span", "di cui IVA 22%"));
-  rigaIva.appendChild(el("span", euro(iva)));
-  area.appendChild(rigaIva);
-
+  
   area.appendChild(el("p", "Grazie per l'acquisto!", "centro"));
   contenitore.appendChild(area);
 }
